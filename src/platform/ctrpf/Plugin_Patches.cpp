@@ -58,11 +58,6 @@ namespace CTRPluginFramework {
 	void PatchProcess(FwkSettings &settings) {
         Address::LoadRegion();
 
-        static Address fontHeapSize(0x120770);
-        fontHeapSize.Patch(0xE1A00004);
-        fontHeapSize.MoveOffset(4).Patch(0xE1A00000);
-        fontHeapSize.MoveOffset(0xC).Patch(0x145000 + 0x24000);
-
 		ToggleTouchscreenForceOn();
 		settings.ThreadPriority = 0x30;
 

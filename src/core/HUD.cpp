@@ -89,6 +89,10 @@ namespace HUD {
         //HUD::Draw requests: collected while callbacks run, drawn by every render pass of the frame
             std::vector<DrawRequest> drawQueue;
             std::vector<DrawRequest> drawList;
+        //HUD::Draw requests which need the system font, drawn by the OSD callback (guarded by callbackLock)
+            std::vector<DrawRequest> sysfontQueue;
+            std::vector<DrawRequest> sysfontList;
+            bool sysfontRunning = false;
             bool collecting = false;
         };
 
@@ -107,8 +111,115 @@ namespace HUD {
             return buf;
         }
 
+    //The game's font has no Chinese characters/Kanji, a text with them has to use the system font
+        bool NeedsSysfont(std::u16string_view text) {
+            return std::any_of(text.begin(), text.end(), [](char16_t c) {
+                return c >= 0x4E00 && c <= 0x9FFF;
+            });
+        }
+
+        Color ColorOfTag(char16_t index) {
+            static constexpr Color colors[] = {
+                {255, 255, 255}, //white
+                {255, 105, 180}, //pink
+                {30, 144, 255}, //blue
+                {0, 255, 0}, //green
+                {255, 128, 0}, //orange
+                {160, 160, 160}, //grey
+                {255, 0, 0}, //red
+            };
+            return colors[index < std::size(colors) ? index : 0];
+        }
+
+    //Turns a tagged text into lines for the system font, maxWidth 0 = only break at a line feed
+        std::vector<std::string> ToSysfontLines(std::u16string_view text, Color color, float maxWidth) {
+            static constexpr char16_t TAG_START = 0x0E;
+            static constexpr size_t TAG_LENGTH = 5;
+
+            std::vector<std::string> lines;
+            std::string line = color;
+            bool empty = true;
+
+            auto Flush = [&]() {
+                lines.push_back(line);
+                line = color;
+                empty = true;
+            };
+
+            for (size_t i = 0; i < text.size(); i++) {
+                if (text[i] == TAG_START && i + TAG_LENGTH <= text.size()) {
+                    color = ColorOfTag(text[i + TAG_LENGTH - 1]);
+                    line += static_cast<std::string>(color);
+                    i += TAG_LENGTH - 1;
+                    continue;
+                }
+                if (text[i] == u'\n') {
+                    Flush();
+                    continue;
+                }
+
+                u16 in[3] = { text[i], 0, 0 };
+                if (text[i] >= 0xD800 && text[i] <= 0xDBFF && i + 1 < text.size()) {
+                    in[1] = text[++i];
+                }
+                u8 out[5] = { 0 };
+                if (utf16_to_utf8(out, in, sizeof(out) - 1) <= 0) {
+                    continue;
+                }
+
+                const char* character = reinterpret_cast<const char*>(out);
+                if (maxWidth > 0.0f && !empty && OSD::GetTextWidth(true, line + character) > maxWidth) {
+                    Flush();
+                }
+                line += character;
+                empty = false;
+            }
+
+            if (!empty) {
+                Flush();
+            }
+            return lines;
+        }
+
+        void NotifySysfont(std::u16string_view text, const Color& color) {
+        //OSD::NotifySysFont breaks at 375 with room for "...", but in the middle of a character
+            static constexpr float MAX_WIDTH = 350.0f;
+            for (const auto& line : ToSysfontLines(text, color, MAX_WIDTH)) {
+                OSD::NotifySysFont(line, color);
+            }
+        }
+
+        bool DrawSysfontCb(const Screen& screen) {
+            static constexpr u32 LINE_HEIGHT = 16;
+            static constexpr Color background{40, 40, 40, 175};
+
+            bool drawn = false;
+            LightLock_Lock(&s_State->callbackLock);
+            for (const auto& req : s_State->sysfontList) {
+                if (req.bottomScreen == screen.IsTop) {
+                    continue;
+                }
+
+                u32 y = static_cast<u32>(req.pos.y);
+                for (const auto& line : ToSysfontLines(req.text, Color::White, 0.0f)) {
+                    screen.DrawSysfontWithBackground(line, static_cast<u32>(req.pos.x), y, Color::White, background);
+                    y += LINE_HEIGHT;
+                }
+                drawn = true;
+            }
+            LightLock_Unlock(&s_State->callbackLock);
+            return drawn;
+        }
+
         void QueueDraw(float x, float y, std::u16string&& text, bool bottomScreen) {
             if (!s_State || !s_State->collecting || text.empty() || s_State->drawQueue.size() >= DRAW_SLOTS) {
+                return;
+            }
+
+            if (NeedsSysfont(text)) {
+                if (s_State->sysfontQueue.size() < DRAW_SLOTS) {
+                    s_State->sysfontQueue.push_back({std::move(text), {x, y}, bottomScreen});
+                }
                 return;
             }
 
@@ -134,6 +245,7 @@ namespace HUD {
             LightLock_Unlock(&s_State->callbackLock);
 
             s_State->drawQueue.clear();
+            s_State->sysfontQueue.clear();
             s_State->collecting = true;
             for (Callback cb : callbacks) {
                 if (cb) {
@@ -142,6 +254,22 @@ namespace HUD {
             }
             s_State->collecting = false;
             s_State->drawList.swap(s_State->drawQueue);
+
+            LightLock_Lock(&s_State->callbackLock);
+            s_State->sysfontList.swap(s_State->sysfontQueue);
+            const bool needsSysfont = !s_State->sysfontList.empty();
+            LightLock_Unlock(&s_State->callbackLock);
+
+        //Not while holding callbackLock, the OSD holds its own lock when it calls DrawSysfontCb
+            if (needsSysfont != s_State->sysfontRunning) {
+                s_State->sysfontRunning = needsSysfont;
+                if (needsSysfont) {
+                    OSD::Run(DrawSysfontCb);
+                }
+                else {
+                    OSD::Stop(DrawSysfontCb);
+                }
+            }
         }
 
     //Runs once per render pass (top-left, top-right, bottom), only draws what belongs to that screen
@@ -463,6 +591,12 @@ namespace HUD {
             return;
         }
 
+        const std::u16string wide = ToWide(str);
+        if (NeedsSysfont(wide)) {
+            NotifySysfont(wide, color);
+            return;
+        }
+
         for (const auto& line : SplitNotifyLines(str)) {
         //rgb to tag approximation
             auto buf = Tagged(ToTag(color), line);
@@ -475,6 +609,11 @@ namespace HUD {
         if (!s_State) {
             return;
         }
+        if (NeedsSysfont(text.str())) {
+            NotifySysfont(text.str(), Color::White);
+            return;
+        }
+
         std::u16string buf = WithResetTag(text);
         s_State->notify.Show(std::u16string_view{buf});
     }
