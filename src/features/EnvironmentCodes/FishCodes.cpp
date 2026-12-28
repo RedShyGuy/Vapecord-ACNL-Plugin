@@ -15,13 +15,18 @@ namespace CTRPluginFramework {
 	}
 //Fish Can't Be Scared
 	void FishCantBeScared(MenuEntry *entry) {
-		static Address fishscare(0x1EAB14);
+		//a player who runs near the fish
+		static Address scareByPlayer(0x1EAB18);
+		//actions near the fish (swinging a tool, digging, landing another fish, ...)
+		static Address scareByAction(0x1ECF04);
 
 		if(entry->WasJustActivated()) {
-			fishscare.Patch(0xE3500001);
+			scareByPlayer.Patch(0xEA000053);
+			scareByAction.Patch(0xEA000164);
 		}
 		else if(!entry->IsActivated()) {
-			fishscare.Unpatch();
+			scareByPlayer.Unpatch();
+			scareByAction.Unpatch();
 		}
 	}
 }

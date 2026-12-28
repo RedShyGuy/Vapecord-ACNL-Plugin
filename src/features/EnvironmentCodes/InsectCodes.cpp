@@ -255,19 +255,20 @@ namespace CTRPluginFramework {
     }
 
     /*
-    insects will still flee if tree is shaken or tree is hit in any way! TODO
+    insects on a tree will still flee if that tree is shaken or hit! TODO
     */
     void InsectsCantBeScared(MenuEntry *entry) {
         static Address scareWhenRunning(0x2ACC00);
-        static Address scareWhenTooCloseOrMissingWithNet(0x6B19B8);
+        //skips every reason for fear: marked ground (net, axe, shovel, ...), players and NPCs. The fear then sinks to 0
+        static Address fearChecks(0x6B18C4);
 
         if (entry->WasJustActivated()) {
             scareWhenRunning.Patch(0xEA00001A);
-            scareWhenTooCloseOrMissingWithNet.Patch(0xEA000068);
+            fearChecks.Patch(0xEA000108);
         }
         else if (!entry->IsActivated()) {
             scareWhenRunning.Unpatch();
-            scareWhenTooCloseOrMissingWithNet.Unpatch();
+            fearChecks.Unpatch();
         }
     }
 }
