@@ -92,6 +92,9 @@ Translators: NeitherHateNorLike(Chinese Simplified & Traditional), みるえも�
 
 		HUD::Init();
 
+	//The system font doesn't have all Chinese characters/Kanji/Hangul, without the file they are shown as "?"
+		OSD::SetFallbackFont(PATH_FONT_BIN);
+
 	//If title isn't ACNL
 		if (!CheckGameVersion()) {
 			HUD::Notify("Plugin ready!");
