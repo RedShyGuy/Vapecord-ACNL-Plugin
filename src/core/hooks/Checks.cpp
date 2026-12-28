@@ -68,8 +68,7 @@ namespace CTRPluginFramework {
 	}
 //Hook invalid give item 
 	void InvalidGiveItem(bool var1, Item* item, u32 data) {
-		bool isItemBuried = (item->Flags >> 12) == 8;
-		if (isItemBuried) {
+		if (item->isBuried()) {
 			item->Flags &= 0x0FFF;
 		}
 

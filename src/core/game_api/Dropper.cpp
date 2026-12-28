@@ -68,10 +68,9 @@ Restores Drop Pattern if drop radius changer has been used to prevent any crashe
 			return -2; //Only works outdoors
 		}
 
-		bool ItemSequenceWasON = false;
+		const bool ItemSequenceWasON = !ItemSequenceUsage && ItemSequence::Enabled();
 
-		if(!ItemSequenceUsage) {
-			ItemSequenceWasON = true;
+		if(ItemSequenceWasON) {
 			ItemSequence::Switch(false);
 		}
 
@@ -85,9 +84,19 @@ Restores Drop Pattern if drop radius changer has been used to prevent any crashe
 		bool res = true;
 		while(res) {
 			while(res) {
-				if(Game::GetItemAtWorldCoords(x, y)) {
+				const Item *pItemAtCoords = Game::GetItemAtWorldCoords(x, y);
+				if(pItemAtCoords) {
+					const Item itemAtCoords = *pItemAtCoords;
+
 					for(int i = 0; i < ItemToSearch.size(); i++) {
-						if(Dropper::PlaceItemWrapper(1, ItemToSearch[i], &ItemToPlace, &ItemToPlace, x, y, 0, 0, 0, 0, 0, AnimID, 0xA5, ItemSequenceUsage)) {
+						Item itemToReplace = ItemToSearch[i];
+
+					//the item may be marked as watered, find it anyway
+						if(itemAtCoords.ID != 0x7FFE && itemAtCoords == Item(itemToReplace.ID, itemToReplace.Flags | Item::FLAG_WATERED)) {
+							itemToReplace = itemAtCoords;
+						}
+
+						if(Dropper::PlaceItemWrapper(1, itemToReplace, &ItemToPlace, &ItemToPlace, x, y, 0, 0, 0, 0, 0, AnimID, 0xA5, ItemSequenceUsage)) {
 							count++;
 							if(count % ItemsPerRun == 0) {
 								Sleep(Milliseconds(500));

@@ -136,8 +136,12 @@ namespace CTRPluginFramework {
 
 		while(res) {
 			while(res) {
-				if(Game::GetItemAtWorldCoords(x, y)) {
-					Game::WaterFlowerAtWorldCoords(x, y);
+				const Item *item = Game::GetItemAtWorldCoords(x, y);
+				if(item) {
+					//the game would also mark weeds and buried items as watered
+					if(Game::IsWaterableFlower(*item)) {
+						Game::WaterFlowerAtWorldCoords(x, y);
+					}
 				}
 				else {
 					res = false;
@@ -271,7 +275,7 @@ namespace CTRPluginFramework {
 	}
 
 	bool ThinkToBuriedItems(Item *item) {
-		if((item->Flags >> 12) == 8) {
+		if(item->isBuried()) {
 			item->Flags &= 0x0FFF;
 		}
 
@@ -282,7 +286,7 @@ namespace CTRPluginFramework {
 
 	Item* PickBuriedItems(u32 pInstance, u8 wX, u8 wY) {
 		Item* item = Game::GetItemAtWorldCoords(wX, wY);
-		if((item->Flags >> 12) == 8) {
+		if(item && item->isBuried()) {
 			item->Flags &= 0x0FFF;
 		}
 

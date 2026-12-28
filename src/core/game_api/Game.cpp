@@ -61,6 +61,11 @@ namespace CTRPluginFramework {
 			return true;
 		}
 
+		//flowers and dandelions, also wilted ones
+		bool IsWaterableFlower(const Item& item) {
+			return (item.ID >= 0x9F && item.ID <= 0xC8) || item.ID == 0xCA || item.ID == 0xCB || (item.ID >= 0xCE && item.ID <= 0xF7);
+		}
+
 		void ReloadRoom(float *coords) {
 			static Address u0Data(0x976C0E);
 

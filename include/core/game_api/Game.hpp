@@ -72,6 +72,7 @@ namespace CTRPluginFramework {
 		bool				IsGameSaving();
 		u32 				GetRoomData();
 		bool				WaterFlowerAtWorldCoords(u8 wX, u8 wY);
+		bool				IsWaterableFlower(const Item& item);
 		void				SetCurrentTime(bool forward, int Minutes = 0, int Hours = 0, int Days = 0, int Months = 0, int Years = 0);
 	}
 

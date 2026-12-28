@@ -8,6 +8,10 @@ namespace CTRPluginFramework {
     struct ItemNamePack;
 
     struct Item {
+        //The game sets these for everything on the ground, not only for flowers (e.g. watering next to it)
+        static constexpr u16 FLAG_WATERED = 0x4000;
+        static constexpr u16 FLAG_BURIED = 0x8000;
+
         u16 ID;
         u16 Flags;
 
@@ -44,6 +48,10 @@ namespace CTRPluginFramework {
         Item(u16 v_ID, u16 v_Flags) {
             ID = v_ID;
             Flags = v_Flags;
+        }
+
+        bool isBuried() const {
+            return (Flags & FLAG_BURIED) != 0;
         }
 
     public:
