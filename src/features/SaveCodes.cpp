@@ -694,7 +694,9 @@ namespace CTRPluginFramework {
 		}
 
 		if((MessageBox(justUnlocked ? Language::getInstance()->get(TextID::HOUSE_EDITOR_SECRET_STORAGE_UNLOCKED) : "", Language::getInstance()->get(TextID::HOUSE_EDITOR_SECRET_STORAGE_RELOAD), DialogType::DialogYesNo)).SetClear(ClearScreen::Top)()) {
-			Game::TeleportToRoom(0xA3, 0, 0, 0);
+			if((s8)Game::TeleportToRoom(0xA3, 0, 0, 0) == -3) {
+				MessageBox(Language::getInstance()->get(TextID::ROOM_WARPING_NOT_ISLAND)).SetClear(ClearScreen::Top)();
+			}
 		}
 	}
 

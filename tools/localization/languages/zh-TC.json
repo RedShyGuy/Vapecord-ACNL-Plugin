@@ -1057,6 +1057,7 @@
     "SCAM_CONTINUE": "按 \uE000 繼續",
     "SCAM_SUBTITLE": "免費 \u2022 開源",
     "KEEP_CONN_PLAYER_LEAVING": "有玩家想離開島喼！正在關閉選單...",
-    "KEEP_CONN_PLAYER_JOINING": "有玩家想加入島喼！正在關閉選單..."
+    "KEEP_CONN_PLAYER_JOINING": "有玩家想加入島喼！正在關閉選單...",
+    "ROOM_WARPING_NOT_ISLAND": "無法傳送到島嶼或從島嶼傳送。請乘船！"
   }
 }

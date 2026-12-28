@@ -1057,6 +1057,7 @@
     "SCAM_CONTINUE": "Pressione \uE000 para continuar",
     "SCAM_SUBTITLE": "Gratuito \u2022 Código aberto",
     "KEEP_CONN_PLAYER_LEAVING": "Um jogador quer sair da ilha! Fechando o menu...",
-    "KEEP_CONN_PLAYER_JOINING": "Um jogador quer entrar na ilha! Fechando o menu..."
+    "KEEP_CONN_PLAYER_JOINING": "Um jogador quer entrar na ilha! Fechando o menu...",
+    "ROOM_WARPING_NOT_ISLAND": "Não é possível se teletransportar para a ilha ou a partir dela. Use o barco!"
   }
 }

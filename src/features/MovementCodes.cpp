@@ -376,6 +376,11 @@ namespace CTRPluginFramework {
 	void onRoomChange(Keyboard &k, KeyboardEvent &e) {
 		std::string& input = k.GetInput();
 		u8 ID = StringToHex<u8>(input, 0xFF);
+		if(IDChecks::IsIslandRoom(ID)) {
+			k.SetError(Color::Red << Language::getInstance()->get(TextID::ROOM_WARPING_NOT_ISLAND));
+			return;
+		}
+
 		if(!IDChecks::RoomValid(ID & 0xFF)) {
 			k.SetError(Color::Red << Language::getInstance()->get(TextID::INVALID_ID));
 			return;
@@ -392,6 +397,11 @@ namespace CTRPluginFramework {
 				return;
 			}
 
+			if(IDChecks::IsIslandRoom(Game::GetRoom())) {
+				HUD::Notify(Language::getInstance()->get(TextID::ROOM_WARPING_NOT_ISLAND), Color::Red);
+				return;
+			}
+
 			u8 val;
 			if(PluginUtils::Input::PromptNumber<u8>({ Language::getInstance()->get(TextID::ROOM_WARPING_ENTER_ID), true, 2, 0, onRoomChange }, val)) {
 				s8 res = Game::TeleportToRoom(val, 1, 1, 0);
@@ -403,6 +413,9 @@ namespace CTRPluginFramework {
 				}
 				else if(res == -2) {
 					HUD::Notify(Language::getInstance()->get(TextID::ONLY_OFFLINE), Color::Red);
+				}
+				else if(res == -3) {
+					HUD::Notify(Language::getInstance()->get(TextID::ROOM_WARPING_NOT_ISLAND), Color::Red);
 				}
 				else {
 					HUD::Notify(Language::getInstance()->get(TextID::ROOM_LOADER_ERROR), Color::Red);

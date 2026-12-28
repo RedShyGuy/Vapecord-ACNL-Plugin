@@ -1056,6 +1056,7 @@
     "SCAM_CONTINUE": "Press \uE000 to continue",
     "SCAM_SUBTITLE": "Free \u2022 Open Source",
     "KEEP_CONN_PLAYER_LEAVING": "A player wants to leave the island! Closing menu...",
-    "KEEP_CONN_PLAYER_JOINING": "A player wants to join the island! Closing menu..."
+    "KEEP_CONN_PLAYER_JOINING": "A player wants to join the island! Closing menu...",
+    "ROOM_WARPING_NOT_ISLAND": "Can't warp to or from the island. Take the boat!"
   }
 }

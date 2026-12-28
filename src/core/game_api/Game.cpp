@@ -225,6 +225,10 @@ namespace CTRPluginFramework {
 				return -2;
 			}
 
+			if(IDChecks::IsIslandRoom(room) || IDChecks::IsIslandRoom(GetRoom())) {
+				return -3;
+			}
+
 			static Address roomfunc(0x304A60);
 			return roomfunc.Call<u32>(room, u0, u1, u2);
 		}

@@ -1057,6 +1057,7 @@
     "SCAM_CONTINUE": "Druk op \uE000 om door te gaan",
     "SCAM_SUBTITLE": "Gratis \u2022 Open Source",
     "KEEP_CONN_PLAYER_LEAVING": "Een speler wil het eiland verlaten! Menu wordt gesloten...",
-    "KEEP_CONN_PLAYER_JOINING": "Een speler wil het eiland betreden! Menu wordt gesloten..."
+    "KEEP_CONN_PLAYER_JOINING": "Een speler wil het eiland betreden! Menu wordt gesloten...",
+    "ROOM_WARPING_NOT_ISLAND": "Je kunt niet van of naar het eiland warpen. Neem de boot!"
   }
 }

@@ -1057,6 +1057,7 @@
     "SCAM_CONTINUE": "\uE000 을 눌러 계속",
     "SCAM_SUBTITLE": "무료 \u2022 오픈 소스",
     "KEEP_CONN_PLAYER_LEAVING": "플레이어가 섬을 떠나려고 합니다! 메뉴를 닫습니다...",
-    "KEEP_CONN_PLAYER_JOINING": "플레이어가 섬에 참가하려고 합니다! 메뉴를 닫습니다..."
+    "KEEP_CONN_PLAYER_JOINING": "플레이어가 섬에 참가하려고 합니다! 메뉴를 닫습니다...",
+    "ROOM_WARPING_NOT_ISLAND": "섬으로 또는 섬에서 텔레포트할 수 없습니다. 배를 이용하세요!"
   }
 }

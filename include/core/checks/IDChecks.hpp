@@ -71,6 +71,7 @@ namespace CTRPluginFramework {
 	namespace IDChecks {
 		bool		IsHalfAcre(u8 acreID);
 		bool		RoomValid(u8 roomID);
+		bool		IsIslandRoom(u8 roomID);
 		bool		MenuValid(u8 menuID);
 		bool		BuildingValid(u8 buildingID);
 		bool		MusicValid(u16 musicID);

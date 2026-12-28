@@ -1057,6 +1057,7 @@
     "SCAM_CONTINUE": "Premi \uE000 per continuare",
     "SCAM_SUBTITLE": "Gratuito \u2022 Open Source",
     "KEEP_CONN_PLAYER_LEAVING": "Un giocatore vuole lasciare l'isola! Chiusura del menu...",
-    "KEEP_CONN_PLAYER_JOINING": "Un giocatore vuole unirsi all'isola! Chiusura del menu..."
+    "KEEP_CONN_PLAYER_JOINING": "Un giocatore vuole unirsi all'isola! Chiusura del menu...",
+    "ROOM_WARPING_NOT_ISLAND": "Non puoi teletrasportarti da o verso l'isola. Prendi la barca!"
   }
 }

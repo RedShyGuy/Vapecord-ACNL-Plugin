@@ -1057,6 +1057,7 @@
     "SCAM_CONTINUE": "\uE000 で続行",
     "SCAM_SUBTITLE": "無料 \u2022 オープンソース",
     "KEEP_CONN_PLAYER_LEAVING": "プレイヤーが島を離れたいです！メニューを閉じます...",
-    "KEEP_CONN_PLAYER_JOINING": "プレイヤーが島に参加したいです！メニューを閉じます..."
+    "KEEP_CONN_PLAYER_JOINING": "プレイヤーが島に参加したいです！メニューを閉じます...",
+    "ROOM_WARPING_NOT_ISLAND": "島へのワープや島からのワープはできません。船を使ってください！"
   }
 }

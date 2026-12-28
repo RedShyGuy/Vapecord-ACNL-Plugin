@@ -57,6 +57,11 @@ namespace CTRPluginFramework {
 		return In16BitRange(acreID, 0x9E, 0xA3) || Is16BitEqual(acreID, 0xA8);
 	}
 
+	//boat, island, tours, huts and club matching. Warping between these and the town can crash
+	bool IDChecks::IsIslandRoom(u8 roomID) {
+		return IDChecks::IsInRange(roomID, 0x65, 0x8D);
+	}
+
 	bool IDChecks::RoomValid(u8 roomID) {
 		//if villager not exists room warp not work
 		//if no exhibtion house those crash: 0x92 - 0x97
@@ -65,15 +70,12 @@ namespace CTRPluginFramework {
 			return false;
 		}
 
-		if(IDChecks::IsInRange(roomID, 0x27, 0x29) || IDChecks::IsInRange(roomID, 0x5D, 0x60) || IDChecks::IsInRange(roomID, 0x98, 0x9C) || IDChecks::IsInRange(roomID, 0x69, 0x8D)) {
+		if(IDChecks::IsInRange(roomID, 0x27, 0x29) || IDChecks::IsInRange(roomID, 0x5D, 0x60) || IDChecks::IsInRange(roomID, 0x98, 0x9C) || IDChecks::IsIslandRoom(roomID)) {
 			return false;
 		}
 		
-		switch(roomID) {
-			case 0x62: 
-			case 0x65: 
-			case 0x66: 
-				return false;
+		if(roomID == 0x62) {
+			return false;
 		}
 		
 		return true;
